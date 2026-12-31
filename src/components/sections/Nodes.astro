@@ -1,0 +1,124 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Heading from '../Heading.astro';
+import NodeFigure from '../NodeFigure.astro';
+import Status from '../Status.astro';
+
+const entries = (await getCollection('nodes')).sort((a, b) => a.data.order - b.data.order);
+const eip = (await getEntry('notes', 'eip-7623'))!;
+const { Content: Eip } = await render(eip);
+
+// The worked example of the wiki page: 1,000 nonzero bytes, negligible execution.
+const tokens = 4 * 1000;
+const bars = [
+  { label: 'Before the floor', gas: 21000 + 4 * tokens },
+  { label: 'With the floor', gas: 21000 + Math.max(4 * tokens, 10 * tokens) },
+];
+const most = Math.max(...bars.map((b) => b.gas));
+const cards = await Promise.all(entries.map(async (e) => ({ ...e.data, Content: (await render(e)).Content })));
+---
+
+<section id="nodes" class="wrap band" aria-labelledby="nodes-title">
+  <Heading id="nodes-title">Node and systems</Heading>
+
+  <article class="eip">
+    <div class="eip-text">
+      <h3>{eip.data.title}</h3>
+      <Eip />
+      <a class="link" href={eip.data.url}>{eip.data.linkText}</a>
+    </div>
+    <figure>
+      <div class="bars">
+        {bars.map((b, i) => (
+          <div>
+            <p class="flex justify-between gap-4"><span>{b.label}</span><span class="tabular-nums">{b.gas.toLocaleString('en')} gas</span></p>
+            <div class="bar"><div class:list={['fill', i && 'hot']} style={`width:${(b.gas / most) * 100}%`} data-bar></div></div>
+          </div>
+        ))}
+      </div>
+      <figcaption>A call with 1,000 nonzero bytes of calldata and almost no execution. Same transaction, before and after EIP-7623.</figcaption>
+    </figure>
+  </article>
+
+  <p class="intro">
+    Five tools I'm building to test Ethereum clients the way an attacker, or a bad day on the network, would. They run only
+    against private local networks, and a real bug goes to the client's team before anyone else hears about it.
+  </p>
+  <ul class="cards" data-cards>
+    {cards.map((c, i) => (
+      <li class="card" data-card style={`--n:${i};--after:${cards.length - 1 - i}`}>
+        <div class="card-in" data-card-in>
+          <div class="strip">
+            <h3><span class="display name" data-scramble>{c.name}</span><span class="what">{c.title}</span></h3>
+            {c.repo ? <a class="link" href={c.repo}>See the code</a> : <Status />}
+          </div>
+          <div class="inner" data-card-body>
+            <div class="say">
+              <p class="question">{c.question}</p>
+              <div class="body"><c.Content /></div>
+              <dl>
+                <div><dt>Built with</dt><dd>{c.stack.join(', ')}</dd></div>
+                <div><dt>Done when</dt><dd>{c.goal}</dd></div>
+              </dl>
+            </div>
+            <div class="see" data-figure><NodeFigure name={c.name} /></div>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .eip { margin-top: clamp(2.5rem, 5vw, 4.5rem); display: grid; gap: 2.5rem; align-items: center; }
+  .eip-text { display: grid; gap: 1.1rem; justify-items: start; max-width: 38rem; line-height: 1.65; color: var(--color-mist); font-size: 1.0625rem; }
+  .eip h3 { font-size: clamp(1.6rem, 2.8vw, 2.4rem); line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; color: var(--color-paper); text-wrap: balance; }
+  .eip .link { color: var(--color-paper); }
+  figure { display: grid; gap: 1.75rem; }
+  .bars { display: grid; gap: 1.5rem; font-size: 1.25rem; font-weight: 600; }
+  .bar { margin-top: 0.6rem; background: var(--color-loom); height: clamp(2.5rem, 5vw, 4rem); }
+  .fill { height: 100%; background: #4a5473; transform-origin: left; clip-path: polygon(0 0, calc(100% - 1.4rem) 0, 100% 50%, calc(100% - 1.4rem) 100%, 0 100%); }
+  .fill.hot { background: var(--color-coral); }
+  figcaption { color: var(--color-mist); max-width: 34rem; line-height: 1.6; }
+  .intro { margin-top: clamp(4rem, 8vw, 7rem); font-size: clamp(1.125rem, 1.6vw, 1.35rem); line-height: 1.55; color: var(--color-mist); max-width: 36em; }
+  .cards { margin-top: clamp(3rem, 6vw, 5rem); display: grid; gap: 1.25rem; --cut: clamp(20px, 3vw, 40px); }
+  /* Every card is a shade lighter than the one before, so a stack stays readable without shadows. */
+  .card-in {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(var(--color-thread), var(--color-thread)) 0 0 / 100% 2px no-repeat, color-mix(in srgb, var(--color-loom), var(--color-thread) calc(var(--n) * 11%));
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut) * 0.65), calc(100% - var(--cut)) 100%, 0 100%, 0 calc(var(--cut) * 0.65));
+  }
+  .strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 2rem; padding: 1.4rem clamp(1.5rem, 4vw, 3.5rem) 0; }
+  .card h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 1.25rem; }
+  .name { font-stretch: 115%; font-size: clamp(1.7rem, 2.2vw, 2.1rem); line-height: 1.1; color: var(--color-coral); white-space: nowrap; }
+  .what { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+  .inner { display: grid; gap: 2.5rem; align-items: center; padding: 1.75rem clamp(1.5rem, 4vw, 3.5rem) clamp(1.75rem, 3.5vw, 3rem); }
+  .say { display: grid; gap: 1.25rem; justify-items: start; }
+  .question { font-size: clamp(1.6rem, 3vw, 2.9rem); font-weight: 650; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+  .body { color: var(--color-mist); line-height: 1.6; max-width: 36rem; }
+  dl { display: grid; gap: 0.5rem; line-height: 1.55; }
+  dl > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; }
+  dt { font-weight: 650; }
+  dd { color: var(--color-mist); }
+  @media (min-width: 900px) { .eip { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  @media (min-width: 1024px) { .inner { grid-template-columns: 7fr 6fr; gap: 4rem; } }
+
+  /*
+   * Set by script on wide, tall enough screens with motion on. Each card stops a tab lower than
+   * the last, so the names pile up as an index. The bottom margins make the whole pile let go at
+   * once; the spacing between cards is a top margin, because a bottom one would release them early.
+   * The space after the last card is how long the finished pile holds.
+   */
+  .cards[data-stacked] { display: flex; flex-direction: column; gap: 0; --tab: 3.25rem; --top: 1.25rem; }
+  .cards[data-stacked] .card { transition: top 0.45s var(--ease-loom); position: sticky; top: calc(var(--top) + var(--n) * var(--tab)); margin-bottom: calc(var(--after) * var(--tab)); }
+  .cards[data-stacked] .card + .card { margin-top: 34svh; }
+  /* The menu comes back on the way up: move down so it never covers the first tab. */
+  :global(body:has(> [data-header]:not([data-away]))) .cards[data-stacked] { --top: 4.9rem; }
+  .cards[data-stacked]::after { content: ''; flex: none; height: 50svh; }
+  .cards[data-stacked] .card-in { height: clamp(26.5rem, calc(100svh - 1.25rem - 4 * var(--tab) - 1.5rem), 37rem); transform-origin: 50% 0; }
+  .cards[data-stacked] .strip { flex: none; height: var(--tab); padding-top: 0.35rem; flex-wrap: nowrap; }
+  .cards[data-stacked] h3 { flex-wrap: nowrap; }
+  .cards[data-stacked] .inner { flex: 1; min-height: 0; padding-top: 1rem; }
+  .cards[data-stacked] .see :global(svg) { max-height: 46svh; }
+</style>

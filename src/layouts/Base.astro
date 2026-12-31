@@ -1,0 +1,126 @@
+---
+import '../styles/global.css';
+import displayFont from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
+import textFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import { site } from '../data/site';
+import { to } from '../lib/paths';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'article';
+  /** Play the mining intro if this is the first page of the visit. */
+  intro?: boolean;
+  noindex?: boolean;
+  /** Structured data about the person, for the home page. */
+  person?: boolean;
+  structuredData?: object | object[];
+}
+const {
+  title = site.title,
+  description = site.description,
+  image,
+  imageAlt = 'Lyes Boudjabout, blockchain security down to the node',
+  ogType = 'website',
+  intro = false,
+  noindex = false,
+  person = false,
+  structuredData,
+} = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const socialImage = new URL(image ?? to('/og.png'), Astro.site).href;
+const about = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  alternateName: site.handle,
+  url: new URL(to('/'), Astro.site).href,
+  email: `mailto:${site.email}`,
+  description: site.description,
+  image: new URL(to(site.portrait.src), Astro.site).href,
+  jobTitle: 'Blockchain security engineering student',
+  affiliation: { '@type': 'CollegeOrUniversity', name: "École nationale supérieure d'informatique (ESI), Algiers" },
+  knowsLanguage: ['kab', 'ar', 'fr', 'en'],
+  knowsAbout: ['Blockchain security', 'Smart contracts', 'Node engineering', 'Zero-knowledge proofs'],
+  sameAs: [site.github, site.linkedin, site.gdg],
+};
+const jsonLd = person ? [about, ...(structuredData ? (Array.isArray(structuredData) ? structuredData : [structuredData]) : [])] : structuredData;
+---
+
+<!doctype html>
+<html lang="en" data-motion="off" data-intro={intro ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    <meta name="theme-color" content="#0b0e16" />
+    {!noindex && <link rel="canonical" href={url} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={to('/sitemap-index.xml')} />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        let saved = null;
+        let mined = false;
+        try {
+          saved = localStorage.getItem('motion');
+          mined = sessionStorage.getItem('mined') === '1';
+        } catch {}
+        const on = saved ? saved === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        root.dataset.motion = on ? 'on' : 'off';
+        root.classList.add('js');
+        if (on && !mined && !location.hash && root.hasAttribute('data-intro')) root.classList.add('mining');
+        else {
+          root.classList.add('ready');
+          try {
+            sessionStorage.setItem('mined', '1');
+          } catch {}
+        }
+        // Page transitions follow the same motion switch as everything else.
+        const still = (e) => root.dataset.motion === 'off' && e.viewTransition?.skipTransition();
+        addEventListener('pageswap', still);
+        addEventListener('pagereveal', still);
+        // If the scripts never arrive, do not leave the visitor behind the intro.
+        setTimeout(() => {
+          if (root.classList.contains('mining') && !root.dataset.miner) root.classList.replace('mining', 'ready');
+        }, 3500);
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="bg-coral text-ink fixed top-3 left-3 z-70 -translate-y-20 px-4 py-2 font-semibold focus:translate-y-0">Skip to content</a
+    >
+    <slot />
+    <script>
+      import { mountPointer } from '../scripts/pointer';
+      import { mountScroll } from '../scripts/scroll';
+      mountPointer();
+      mountScroll();
+    </script>
+  </body>
+</html>

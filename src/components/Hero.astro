@@ -1,0 +1,173 @@
+---
+import { commits } from '../data/commits';
+import { site } from '../data/site';
+import { buildNetwork } from '../lib/network';
+import { to } from '../lib/paths';
+
+const seed = commits.groth16.hash;
+const W = 1440;
+const H = 900;
+const net = buildNetwork({ count: 64, width: W, height: H, seed });
+const linkPath = net.links
+  .map(([a, b]) => {
+    const p = net.nodes[a]!;
+    const q = net.nodes[b]!;
+    return `M${p.x.toFixed(0)} ${p.y.toFixed(0)}L${q.x.toFixed(0)} ${q.y.toFixed(0)}`;
+  })
+  .join('');
+const nodePath = net.nodes
+  .map((n) => {
+    const r = 4 + n.phase * 4;
+    return `M${n.x.toFixed(1)} ${(n.y - r * 0.65).toFixed(1)}l${r} ${r * 0.65}l${-r} ${r * 0.65}l${-r} ${-r * 0.65}z`;
+  })
+  .join('');
+const lines = site.name.split(' ');
+---
+
+<section class="hero" id="top" data-hero data-seed={seed} data-draft={seed}>
+  <svg class="hero-net" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <path d={linkPath} stroke="var(--color-thread)" fill="none"></path>
+    <path d={nodePath} fill="#4a5473"></path>
+  </svg>
+
+  <img
+    class="hero-portrait"
+    data-hero-portrait
+    src={to(site.portrait.src)}
+    width={site.portrait.width}
+    height={site.portrait.height}
+    alt={site.portrait.alt}
+    fetchpriority="high"
+  />
+  <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
+
+  <div class="hero-copy">
+    <div class="hero-lead">
+      <p class="hero-claim">Blockchain security, down to the node.</p>
+      <p class="hero-facts">
+        I write and audit smart contracts, design CTF challenges, and work on node engineering and zero-knowledge
+        proofs. Information systems engineering student at ESI Algiers, graduating in 2028.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-main" href="#projects" data-magnetic>See the projects</a>
+        <a class="btn" href={`mailto:${site.email}`} data-magnetic>Email me</a>
+      </div>
+    </div>
+
+    <h1 class="hero-name" aria-label={site.name}>
+      {lines.map((line, row) => (
+        <span class="hero-line" aria-hidden="true">
+          {[...line].map((c, i) => <span class="ch" data-c={c} style={`--i:${i + row * 2}`}>{c}</span>)}
+        </span>
+      ))}
+    </h1>
+    <p class="hero-open">Open to final year projects, Master's programs and blockchain roles, remote included.</p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    background: var(--color-ink); /* the portrait blends against this */
+    min-height: max(100svh, 620px);
+    overflow: clip;
+    display: grid;
+  }
+  .hero-net,
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+  .hero-canvas { opacity: 0; transition: opacity 0.6s; }
+  .hero-portrait {
+    position: absolute;
+    z-index: -1;
+    right: 2vw;
+    top: 7svh;
+    height: min(93svh, 62vw);
+    width: auto;
+    max-width: none;
+    -webkit-mask-image: linear-gradient(#000 72%, transparent 97%);
+    mask-image: linear-gradient(#000 72%, transparent 97%);
+  }
+  .hero[data-gl] .hero-net,
+  .hero[data-gl] .hero-portrait { opacity: 0; }
+  .hero[data-gl] .hero-canvas { opacity: 1; }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: clamp(1.25rem, 3.4svh, 2.5rem);
+    padding: 7rem 1.25rem 1.75rem;
+    pointer-events: none;
+  }
+  .hero-copy :is(a, p, h1) { pointer-events: auto; }
+  .hero-lead { position: relative; max-width: 31rem; margin-block: auto 0; }
+  /* Keeps the network from running through the paragraph. */
+  .hero-lead::before {
+    content: '';
+    position: absolute;
+    inset: -3rem -4rem -2rem -6rem;
+    z-index: -1;
+    background: radial-gradient(closest-side, var(--color-ink) 55%, transparent);
+  }
+  .hero-claim { font-size: clamp(1.5rem, 2.5vw, 2.25rem); line-height: 1.15; font-weight: 600; text-wrap: balance; letter-spacing: -0.015em; }
+  .hero-facts { margin-top: 1rem; font-size: 1.0625rem; line-height: 1.6; color: var(--color-mist); max-width: 27rem; }
+  .hero-actions { margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .hero-open { color: var(--color-mist); line-height: 1.5; max-width: 46rem; }
+
+  .hero-name {
+    --width: 150%;
+    font-family: var(--font-display);
+    font-stretch: var(--width);
+    font-weight: 850;
+    font-size: 9.45vw;
+    line-height: 0.86;
+    letter-spacing: -0.025em;
+    margin-left: -0.04em;
+    margin-top: 0.12em;
+  }
+  .hero-line { display: block; white-space: nowrap; }
+
+  /* Each letter opens from narrow to wide. The real letter keeps its final width, so
+     nothing moves; a copy on top of it does the stretching. */
+  .ch { position: relative; display: inline-block; }
+  :global(.js[data-motion='on']) .hero:not([data-named]) .ch { color: transparent; }
+  :global(.js[data-motion='on']) .hero:not([data-named]) .ch::before {
+    content: attr(data-c);
+    position: absolute;
+    inset: 0 auto auto 0;
+    color: var(--color-paper);
+    font-stretch: 50%;
+    font-weight: 300;
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  :global(.js.ready[data-motion='on']) .hero:not([data-named]) .ch::before { animation: open 0.95s var(--ease-loom) calc(var(--i) * 45ms) forwards; }
+  @keyframes open {
+    30% { opacity: 1; }
+    to { opacity: 1; font-stretch: var(--width); font-weight: 850; transform: none; }
+  }
+
+  @media (min-width: 768px) {
+    .hero-copy { padding: 7rem 2.5rem 2.25rem; }
+  }
+  @media (max-width: 767px) {
+    .hero-portrait { height: auto; width: 116vw; right: -26vw; top: 2.75rem; }
+    .hero-name { --width: 92%; font-size: 14vw; }
+    .hero-copy { padding-top: 84vw; }
+    .hero-lead { order: 2; margin: 0; }
+    .hero-name { order: 1; margin-top: auto; }
+    .hero-open { order: 3; }
+  }
+</style>
+
+<script>
+  import { mountHero } from '../scripts/hero';
+  mountHero();
+</script>

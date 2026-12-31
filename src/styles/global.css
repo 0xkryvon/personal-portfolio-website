@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anybody/standard.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource-variable/martian-mono/wght.css';
+
+@theme {
+  --color-ink: #0b0e16;
+  --color-loom: #151a28;
+  --color-thread: #2b3247;
+  --color-mist: #aab2c8;
+  --color-paper: #eef0f6;
+  --color-coral: #ff5436;
+  --font-display: 'Anybody Variable', 'Arial Black', sans-serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-hash: 'Martian Mono Variable', ui-monospace, monospace;
+  --ease-loom: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+  }
+  body { min-height: 100svh; overflow-x: clip; }
+  :focus-visible { outline: 2px solid var(--color-coral); outline-offset: 4px; }
+  ::selection { background: var(--color-coral); color: var(--color-ink); }
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-stretch: 150%;
+    font-weight: 850;
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+    margin-left: -0.03em;
+  }
+  .h-section { font-size: clamp(2.35rem, 7.2vw, 7.5rem); text-wrap: balance; }
+  .wrap { padding-inline: 1.25rem; }
+  .band { padding-block: clamp(5rem, 13vw, 11rem); }
+  .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; text-decoration-color: var(--color-coral); transition: color 0.2s; }
+  .link:hover { color: var(--color-coral); }
+  /* A rule that can draw itself: --line goes from 0 to 1. */
+  .ruled { position: relative; }
+  .ruled::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: var(--color-thread); transform: scaleX(var(--line, 1)); transform-origin: 0 0; }
+  .todo { color: var(--color-mist); border-bottom: 1px dashed currentColor; }
+  .hash { font-family: var(--font-hash); font-size: 0.8125rem; color: var(--color-mist); font-variant-numeric: tabular-nums; }
+
+  .prose { font-size: 1.125rem; line-height: 1.7; color: #d3d8e6; max-width: 46rem; }
+  .prose > * + * { margin-top: 1.25em; }
+  .prose h2 { font-family: var(--font-display); font-stretch: 130%; font-weight: 800; font-size: clamp(1.75rem, 3.6vw, 3rem); line-height: 1; letter-spacing: -0.02em; color: var(--color-paper); margin-top: 2.4em; }
+  .prose strong { color: var(--color-paper); font-weight: 650; }
+  .prose a { color: var(--color-paper); text-decoration: underline; text-decoration-color: var(--color-coral); text-underline-offset: 0.28em; }
+  .prose :is(ul, ol) { padding-left: 1.25em; }
+  .prose ul { list-style: none; padding-left: 1.6em; }
+  .prose ul > li { position: relative; }
+  .prose ul > li::before { content: ''; position: absolute; left: -1.5em; top: 0.62em; width: 0.8em; height: 0.52em; background: var(--color-coral); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .prose ol { list-style: decimal; }
+  .prose li + li { margin-top: 0.6em; }
+  .prose :not(pre) > code { font-family: var(--font-hash); font-size: 0.84em; background: var(--color-loom); padding: 0.14em 0.38em; overflow-wrap: anywhere; }
+  .prose table { display: block; overflow-x: auto; font-size: 1rem; line-height: 1.55; border-collapse: collapse; }
+  .prose th { text-align: left; font-weight: 600; color: var(--color-paper); padding: 0 1.5rem 0.7rem 0; }
+  .prose td { border-top: 1px solid var(--color-thread); padding: 0.8rem 1.5rem 0.8rem 0; vertical-align: top; min-width: 9rem; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1px solid var(--color-thread);
+    /* A block, not a pill: the two cut corners echo the weave tile. */
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 14px) 100%, 0 100%, 0 9px);
+    background: var(--color-loom);
+    color: var(--color-paper);
+    transition: background-color 0.25s, color 0.25s;
+    will-change: transform;
+  }
+  .btn:hover { background: var(--color-thread); }
+  .btn-main { background: var(--color-coral); color: var(--color-ink); border-color: transparent; }
+  .btn-main:hover { background: var(--color-paper); }
+  .btn:focus-visible { clip-path: none; }
+}
+
+@media (min-width: 768px) {
+  .wrap { padding-inline: 2.5rem; }
+}
+
+/* Custom cursor: only added by script, on fine pointers, with motion on. */
+.cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 60;
+  width: 22px;
+  height: 14.3px;
+  margin: -7.15px 0 0 -11px;
+  pointer-events: none;
+}
+.cursor::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-coral);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  transition: transform 0.3s var(--ease-loom), background-color 0.3s;
+}
+.cursor[data-on-link]::before { transform: scale(2.1); background: var(--color-paper); }
+.cursor[data-on-coral]::before { background: var(--color-ink); }
+.cursor[data-hidden] { opacity: 0; }
+html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
+
+html[data-motion='off'] :is(*, ::before, ::after) { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+
+/* Page transitions: the next page opens through a block, and a project's weave travels with it. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: page-out 0.55s both; }
+  ::view-transition-new(root) { animation: page-in 0.7s cubic-bezier(0.65, 0, 0.2, 1) both; }
+  ::view-transition-group(*) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
+}
+@keyframes page-out { to { opacity: 0.35; } }
+@keyframes page-in {
+  from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+  to { clip-path: polygon(50% -110%, 210% 50%, 50% 210%, -110% 50%); }
+}

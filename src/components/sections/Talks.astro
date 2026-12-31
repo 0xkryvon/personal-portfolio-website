@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../../data/site';
+import Heading from '../Heading.astro';
+
+const talks = (await getCollection('talks')).sort((a, b) => a.data.order - b.data.order).map((t) => t.data);
+---
+
+<section id="talks" class="talks" aria-labelledby="talks-title">
+  <div class="wrap band">
+    <Heading id="talks-title">Talks and teaching</Heading>
+    <ul>
+      {talks.map((t) => (
+        <li class="ruled" data-talk>
+          {/* Without a page of its own, an entry links to the GDG profile that lists it. */}
+          <h3><a class="link" href={t.url ?? site.gdg}>{t.event}</a></h3>
+          <p class="role">{t.role}</p>
+          <p class="title">{t.title ?? (t.role === 'Author' && <span class="todo">[TODO] what I wrote</span>)}</p>
+          <p class="date">{t.date ?? <span class="todo">[TODO] date</span>}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .talks { background: #0e121c; overflow: clip; }
+  ul { margin-top: clamp(3rem, 7vw, 6rem); }
+  li { isolation: isolate; display: grid; gap: 0.35rem 2.5rem; padding-block: 1.6rem; line-height: 1.55; transition: color 0.3s, padding 0.45s var(--ease-loom); }
+  /* A coral block slides across the row that is being read. */
+  li::after { content: ''; position: absolute; inset: 0 -2.5rem; z-index: -1; background: var(--color-coral); clip-path: polygon(0 0, 0 0, -4rem 100%, -4rem 100%); transition: clip-path 0.55s var(--ease-loom); }
+  @media (hover: hover) {
+    li:is(:hover, :focus-within)::after { clip-path: polygon(0 0, calc(100% + 4rem) 0, 100% 100%, 0 100%); }
+    li:is(:hover, :focus-within) { color: var(--color-ink); padding-left: 1.25rem; }
+    li:is(:hover, :focus-within) :is(.title, .date, .link, :global(.todo)) { color: var(--color-ink); text-decoration-color: var(--color-ink); }
+  }
+  h3 { font-size: 1.375rem; font-weight: 650; line-height: 1.3; }
+  .title, .date { color: var(--color-mist); transition: color 0.3s; }
+  @media (min-width: 900px) {
+    li { grid-template-columns: 4fr 2fr 6fr 3fr; align-items: baseline; }
+    .date { text-align: right; }
+  }
+</style>

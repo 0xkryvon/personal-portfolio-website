@@ -1,0 +1,59 @@
+---
+/** Shown only when the head script adds .mining: motion on, first page of the visit. */
+import { mineChain } from '../lib/mine';
+
+// The browser mines the block again for real; this only tells it how to pace the work.
+const block = mineChain()[0]!;
+---
+
+<div class="miner" data-miner data-work={block.nonce}>
+  <div class="miner-hole" data-miner-tile>
+    <svg viewBox="-135 -88 270 176" aria-hidden="true" focusable="false">
+      <path data-outline fill="var(--color-loom)" stroke="var(--color-thread)"></path>
+      <path data-weft fill="#4a5473"></path>
+      <path data-warp fill="var(--color-thread)"></path>
+    </svg>
+  </div>
+  <p class="miner-read" aria-hidden="true">
+    <span data-miner-state>Mining the first block</span>
+    <span class="miner-hash" data-miner-hash>&nbsp;</span>
+  </p>
+  <button type="button" class="miner-skip" data-miner-skip>Skip intro</button>
+</div>
+
+<style>
+  .miner { display: none; }
+  :global(.mining) .miner {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    background: var(--color-ink);
+    cursor: pointer;
+  }
+  :global(html.mining) { overflow: hidden; }
+  .miner-hole { width: min(74vw, 30rem); will-change: transform; }
+  .miner-hole svg { width: 100%; display: block; }
+  .miner-read {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1.5rem;
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 600;
+    max-width: calc(100vw - 9rem);
+  }
+  .miner-hash { font-family: var(--font-hash); font-weight: 400; font-size: 0.75rem; color: var(--color-mist); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .miner-skip { position: absolute; right: 1.25rem; bottom: 1.25rem; min-height: 2.75rem; padding: 0 0.25rem; color: var(--color-mist); }
+  .miner-skip:hover { color: var(--color-paper); }
+  @media (min-width: 768px) {
+    .miner-read { left: 2.5rem; bottom: 2.25rem; }
+    .miner-skip { right: 2.5rem; bottom: 2rem; }
+  }
+</style>
+
+<script>
+  import { runMiner } from '../scripts/miner';
+  runMiner();
+</script>

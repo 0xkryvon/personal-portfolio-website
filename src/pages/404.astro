@@ -1,0 +1,24 @@
+---
+import Header from '../components/Header.astro';
+import Weave from '../components/Weave.astro';
+import { commits } from '../data/commits';
+import Base from '../layouts/Base.astro';
+import { to } from '../lib/paths';
+---
+
+<Base title="Page not found, Lyes Boudjabout" description="There is no page at this address." noindex>
+  <Header />
+  <main id="main" class="wrap lost">
+    <Weave hash={commits.ethernaut.hash} class="lost-weave" />
+    <h1 class="display">Page not found</h1>
+    <p>There is no page at this address. The projects and everything else are on the home page.</p>
+    <a class="btn btn-main" href={to('/')} data-magnetic>Go to the home page</a>
+  </main>
+</Base>
+
+<style>
+  .lost { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 1.5rem; padding-block: 7rem 4rem; }
+  .lost :global(.lost-weave) { width: min(60vw, 20rem); }
+  h1 { font-size: clamp(2.35rem, 8vw, 8rem); }
+  p { font-size: 1.25rem; line-height: 1.5; color: var(--color-mist); max-width: 32em; }
+</style>

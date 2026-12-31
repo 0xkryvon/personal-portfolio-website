@@ -1,0 +1,31 @@
+---
+import { RATIO, weaveRings, weaveSvg } from '../lib/weave';
+
+interface Props {
+  hash: string;
+  class?: string;
+  outline?: boolean;
+  /** Shared name for the page transition between a project and its case study. */
+  name?: string;
+}
+const { hash, class: cls, outline = true, name } = Astro.props;
+const { size, outline: edge } = weaveSvg(hash);
+const h = size * RATIO;
+---
+
+<svg
+  class={cls}
+  style={name && `view-transition-name:${name}`}
+  viewBox={`${-size / 2 - 1} ${-h / 2 - 1} ${size + 2} ${h + 2}`}
+  aria-hidden="true"
+  focusable="false"
+  data-weave
+>
+  {outline && <path data-edge d={edge} fill="var(--color-loom)" stroke="var(--color-thread)" stroke-width="1" />}
+  {weaveRings(hash).map((r) => (
+    <g data-ring>
+      {r.weft && <path d={r.weft} fill="var(--weft, #4a5473)" />}
+      {r.warp && <path d={r.warp} fill="var(--warp, var(--color-coral))" />}
+    </g>
+  ))}
+</svg>

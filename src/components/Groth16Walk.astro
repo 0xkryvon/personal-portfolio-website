@@ -1,0 +1,142 @@
+---
+/** Four stages of the repo's demo circuit, drawn from its real matrices and witness. */
+import { A, B, C, CONSTRAINTS, WIRES, interpolate, numerator } from '../lib/groth16-demo';
+
+const W = 640;
+const H = 360;
+const PAD = 34;
+const T0 = 0.75;
+const T1 = 5.25;
+const x = (t: number) => PAD + ((t - T0) / (T1 - T0)) * (W - 2 * PAD);
+const curve = (f: (t: number) => number, y: (v: number) => number) => {
+  let d = '';
+  for (let i = 0; i <= 180; i++) {
+    const t = T0 + ((T1 - T0) * i) / 180;
+    d += `${i ? 'L' : 'M'}${x(t).toFixed(1)} ${y(f(t)).toFixed(1)}`;
+  }
+  return d;
+};
+const diamond = (cx: number, cy: number, r: number) => `M${cx.toFixed(1)} ${(cy - r * 0.65).toFixed(1)}l${r} ${r * 0.65}l${-r} ${r * 0.65}l${-r} ${-r * 0.65}z`;
+
+const matrices = [
+  { name: 'L', m: A },
+  { name: 'R', m: B },
+  { name: 'O', m: C },
+];
+
+// Stage 2: every column of L that is not empty. x² appears twice, so its curve is the one to follow.
+const columns = WIRES.map((wire, i) => ({ wire, values: A.map((row) => row[i]!) })).filter((c) => c.values.some(Boolean));
+const yQ = (v: number) => H - 70 - v * 44;
+
+// Stage 3: A·B − C grows large between the constraints, so the scale is compressed.
+const p = numerator();
+const squash = (v: number) => Math.sign(v) * Math.log10(1 + Math.abs(v));
+const yP = (v: number) => H / 2 - squash(v) * 44;
+const points = [1, 2, 3, 4, 5];
+---
+
+<section class="walk" aria-labelledby="walk-title" data-walk>
+  <div class="stage" data-stage>
+    <h2 id="walk-title" class="sr-only">How the proof is built</h2>
+    <ol class="steps">
+      <li class="step" data-step>
+        <div class="say">
+          <h3>Constraints</h3>
+          <p>The statement becomes five multiplications. Each row of L, R and O says which wires go into one of them.</p>
+          <ul class="rules">
+            {CONSTRAINTS.map((c) => <li data-rule><span>{c.rule}</span><span class="val">{c.values}</span></li>)}
+          </ul>
+        </div>
+        <div class="see">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The matrices L, R and O as grids of 5 constraints by 8 wires. Filled cells are the wires each constraint uses.">
+            {matrices.map(({ name, m }, k) => (
+              <g transform={`translate(${24 + k * 208} 96)`}>
+                <text x="84" y="-34" class="label" text-anchor="middle">{name}</text>
+                {m.flatMap((row, r) => row.map((v, c) => <path data-cell={v ? 'on' : 'off'} d={diamond(12 + c * 21, r * 40, v ? 10.5 : 5)} fill={v ? 'var(--color-coral)' : 'var(--color-thread)'} />))}
+              </g>
+            ))}
+          </svg>
+        </div>
+      </li>
+
+      <li class="step" data-step>
+        <div class="say">
+          <h3>Polynomials</h3>
+          <p>Every matrix column becomes a curve that passes through its values at 1, 2, 3, 4 and 5. Five separate checks turn into one identity between polynomials.</p>
+          <p>The bright curve is the wire x² in L. It is used once in the third constraint and five times in the fourth.</p>
+        </div>
+        <div class="see">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Curves for the columns of L. The curve of x squared passes through 0, 0, 1, 5 and 0.">
+            <path d={`M${PAD} ${yQ(0)}H${W - PAD}`} class="axis" />
+            {points.map((t) => <text x={x(t)} y={H - 24} class="tick" text-anchor="middle">{t}</text>)}
+            {columns.map((c) => <path data-draw pathLength="1000" d={curve(interpolate(c.values), yQ)} class:list={['curve', c.wire === 'x²' && 'hot']} />)}
+            {columns.find((c) => c.wire === 'x²')!.values.map((v, i) => <path data-dot d={diamond(x(i + 1), yQ(v), 9)} fill="var(--color-coral)" />)}
+          </svg>
+        </div>
+      </li>
+
+      <li class="step" data-step>
+        <div class="say">
+          <h3>Proof</h3>
+          <p>With the real witness, A·B − C is zero at every constraint, so it divides exactly by (t − 1)…(t − 5). A false witness leaves a remainder, and the prover stops.</p>
+          <p>The prover evaluates everything at a secret point it never sees, blinds the result with two random numbers, and sends three curve points: A, B and C.</p>
+        </div>
+        <div class="see">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The curve A times B minus C crosses zero at 1, 2, 3, 4 and 5. The vertical scale is compressed.">
+            <path d={`M${PAD} ${yP(0)}H${W - PAD}`} class="axis" />
+            {points.map((t) => <text x={x(t)} y={H - 24} class="tick" text-anchor="middle">{t}</text>)}
+            <path data-draw pathLength="1000" d={curve(p, yP)} class="curve hot" />
+            {points.map((t) => <path data-dot d={diamond(x(t), yP(0), 9)} fill="var(--color-paper)" />)}
+            <text x={W / 2} y="18" class="tick" text-anchor="middle">Vertical scale compressed</text>
+          </svg>
+        </div>
+      </li>
+
+      <li class="step" data-step>
+        <div class="say">
+          <h3>Check</h3>
+          <p>The verifier combines the public inputs into X and compares two pairing products. It never needs the private wires.</p>
+          <p>Change one public input and the two sides stop matching. The test suite checks that too.</p>
+        </div>
+        <div class="see equation" role="img" aria-label="e of A and B equals e of alpha and beta, times e of X and gamma, times e of C and delta">
+          <span class="term side" data-term>e(A, B)</span>
+          <span class="equals" data-equals aria-hidden="true">=</span>
+          <span class="side right">
+            <span class="term" data-term>e(α, β)</span>
+            <span class="term" data-term>e(X, γ)</span>
+            <span class="term" data-term>e(C, δ)</span>
+          </span>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  .walk { background: #0e121c; }
+  .stage { padding: clamp(4rem, 9vw, 7rem) 1.25rem; }
+  .steps { display: grid; gap: clamp(4.5rem, 10vw, 8rem); max-width: 84rem; margin-inline: auto; }
+  .step { display: grid; gap: 2rem; align-items: center; }
+  .say { display: grid; gap: 1rem; color: var(--color-mist); font-size: 1.125rem; line-height: 1.6; max-width: 34rem; }
+  .say h3 { font-family: var(--font-display); font-stretch: 130%; font-weight: 800; font-size: clamp(2rem, 4.4vw, 4rem); letter-spacing: -0.02em; line-height: 1; color: var(--color-paper); }
+  .rules { display: grid; font-size: 1.0625rem; }
+  .rules li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; border-top: 1px solid var(--color-thread); color: var(--color-paper); }
+  .val { color: var(--color-mist); font-variant-numeric: tabular-nums; }
+  svg { width: 100%; height: auto; }
+  .axis { stroke: var(--color-thread); fill: none; }
+  .curve { fill: none; stroke: #4a5473; stroke-width: 2; }
+  .curve.hot { stroke: var(--color-coral); stroke-width: 3.5; }
+  .label { fill: var(--color-paper); font: 650 24px var(--font-sans); }
+  .tick { fill: var(--color-mist); font: 500 17px var(--font-sans); }
+  .equation { display: grid; justify-items: center; gap: 1rem; font-size: clamp(1.75rem, 3.6vw, 3.4rem); font-weight: 600; letter-spacing: -0.01em; }
+  .term { display: inline-block; padding: 0.35em 0.6em; background: var(--color-loom); clip-path: polygon(0.5em 0, 100% 0, calc(100% - 0.5em) 100%, 0 100%); }
+  .equation > .term { background: var(--color-coral); color: var(--color-ink); }
+  .equals { color: var(--color-coral); line-height: 1; }
+  .right { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+  /* Set by script: the steps share one pinned stage. */
+  .walk[data-live] .stage { height: 100svh; padding-block: 5rem 2rem; display: grid; align-items: center; }
+  .walk[data-live] .steps { position: relative; width: 100%; height: 100%; gap: 0; }
+  .walk[data-live] .step { position: absolute; inset: 0; grid-template-columns: 4fr 8fr; gap: 4rem; }
+  @media (min-width: 768px) { .stage { padding-inline: 2.5rem; } }
+  @media (min-width: 960px) { .step { grid-template-columns: 5fr 7fr; gap: 5rem; } }
+</style>

@@ -1,0 +1,39 @@
+---
+/** A woven band made of every commit on the site. Scrolling pulls its two threads apart. */
+import { commits } from '../data/commits';
+import { RATIO, weaveSvg } from '../lib/weave';
+
+const hashes = Object.values(commits).map((c) => c.hash);
+const tile = weaveSvg(hashes[0]!).size;
+const w = tile * hashes.length;
+const h = tile * RATIO;
+const rows = [hashes, [...hashes].reverse()];
+---
+
+<div class="ribbon" aria-hidden="true" data-ribbon style={`--count:${hashes.length}`}>
+  {rows.map((row, r) => (
+    <div class="row" data-ribbon-row={r}>
+      {[0, 1, 2].map(() => (
+        <svg viewBox={`0 0 ${w} ${h}`} focusable="false">
+          {row.map((hash, i) => {
+            const t = weaveSvg(hash);
+            return (
+              <g transform={`translate(${tile * (i + 0.5)} ${h / 2})`}>
+                <path d={t.weft} fill={r ? '#3a4360' : '#4a5473'} />
+                <path d={t.warp} fill={r ? '#4a5473' : 'var(--color-coral)'} />
+              </g>
+            );
+          })}
+        </svg>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .ribbon { overflow: clip; padding-block: 1rem; }
+  .row { display: flex; width: max-content; will-change: transform; }
+  .row + .row { margin-top: calc(var(--tile) * -0.325); margin-left: calc(var(--tile) * -0.5); }
+  .ribbon { --tile: clamp(8rem, 15vw, 17rem); }
+  svg { flex: none; width: calc(var(--tile) * var(--count)); height: auto; }
+</style>

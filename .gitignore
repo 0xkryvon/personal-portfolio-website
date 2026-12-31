@@ -1,0 +1,19 @@
+cv.*
+linkedin.pdf
+notes.md
+PROMPT.md
+photos/
+slides/
+enageo/
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+*.log
+.DS_Store
+.claude/
+
+# Working files kept out of the public repo
+docs/*.pdf
+docs/photo_*

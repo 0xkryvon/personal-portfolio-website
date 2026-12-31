@@ -1,0 +1,120 @@
+---
+/**
+ * Contact and footer in one. The intro mined the first block; this is the last one, chained to it.
+ * With motion on, the block weaves itself as you scroll, then opens onto the coral page behind it.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+import { mineChain } from '../lib/mine';
+import { to } from '../lib/paths';
+import Weave from './Weave.astro';
+
+const last = mineChain()[1]!;
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const columns = [
+  { title: 'On this site', links: [['About', to('/#about')], ['Node and systems', to('/#nodes')], ['Security and CTFs', to('/#security')], ['Leadership', to('/#leadership')], ['Talks and teaching', to('/#talks')]] },
+  { title: 'Case studies', links: projects.map((p) => [p.data.title, to(`/projects/${p.id}`)]) },
+  { title: 'Elsewhere', links: [['GitHub', site.github], ['LinkedIn', site.linkedin], ['GDG Algiers', site.gdg], ['TroJeun on CTFtime', site.ctftime]] },
+];
+---
+
+<footer class="finale" id="contact" aria-labelledby="contact-title" data-finale data-coral>
+  <div class="cover" data-cover aria-hidden="true">
+    <Weave hash={last.hash} class="cover-tile" />
+    <p class="cover-read"><span data-seal>Weaving the last block</span><span class="hash">{last.hash}</span></p>
+  </div>
+
+  <div class="foot" data-foot>
+    <Weave hash={last.hash} class="foot-weave" outline={false} />
+    <div class="ask">
+      <h2 class="display" id="contact-title">Write to me</h2>
+      <p>About a final year project, a Master's program, a role, or a bug you found in something I wrote.</p>
+      <a class="display mail" href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+
+    <div class="cols">
+      {columns.map((c) => (
+        <nav aria-label={c.title}>
+          <h3>{c.title}</h3>
+          <ul>{c.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+        </nav>
+      ))}
+      <div>
+        <h3>Right now</h3>
+        <p>It is <time data-clock>UTC+1</time> in Algiers.</p>
+        <p>Open to final year projects, Master's programs and blockchain roles, remote included.</p>
+      </div>
+    </div>
+
+    <p class="display big" aria-hidden="true" data-big>{[...'Boudjabout'].map((c) => <span>{c}</span>)}</p>
+
+    <div class="base">
+      <p class="block-id">
+        <span>The intro mines this site's first block. This is the last one, chained to it.</span>
+        <span class="h">Nonce {last.nonce.toLocaleString('en')}</span>
+        <span class="h">Hash {last.hash.slice(0, 18)}…</span>
+        <span class="h">Previous {last.prev.slice(0, 18)}…</span>
+      </p>
+      <a class="top" href="#main" data-to-top>Back to the top</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .finale { position: relative; background: var(--color-coral); color: var(--color-ink); overflow: clip; }
+  .cover { display: none; }
+  .finale[data-live] .cover {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100svh;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .cover :global(.cover-tile) { width: min(88vw, 128svh, 70rem); height: auto; overflow: visible; }
+  .cover-read { position: absolute; left: 1.25rem; bottom: 1.5rem; display: grid; gap: 0.35rem; font-weight: 600; max-width: calc(100vw - 2.5rem); }
+  .cover-read .hash { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .foot { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: clamp(1.75rem, 3.6svh, 3.5rem); padding: 5rem 1.25rem 1.25rem; }
+  .foot :global(.foot-weave) { --warp: #f0482b; --weft: #f84e31; position: absolute; z-index: -1; right: -18vw; top: -14vw; width: 78vw; height: auto; }
+  .ask { display: grid; gap: 1rem; justify-items: start; }
+  h2 { font-size: clamp(2.6rem, min(7.4vw, 11.5svh), 8rem); }
+  .ask p { font-size: clamp(1.125rem, 1.5vw, 1.35rem); line-height: 1.45; font-weight: 500; max-width: 34em; }
+  .mail { font-stretch: 100%; font-weight: 750; font-size: clamp(1.4rem, 4.2vw, 4.75rem); line-height: 1.15; letter-spacing: -0.03em; padding: 0.12em 0.2em; margin-left: -0.2em; background: linear-gradient(var(--color-ink), var(--color-ink)) 0 100% / 100% 0.08em no-repeat; transition: background-size 0.4s var(--ease-loom), color 0.25s; }
+  .mail:is(:hover, :focus-visible) { background-size: 100% 100%; color: var(--color-coral); }
+
+  .cols { display: grid; gap: 2rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); line-height: 1.5; }
+  h3 { font-weight: 700; margin-bottom: 0.4rem; }
+  .cols a { display: inline-block; padding-block: 0.22rem; background: linear-gradient(currentColor, currentColor) 0 88% / 0 1.5px no-repeat; transition: background-size 0.35s var(--ease-loom); }
+  .cols a:is(:hover, :focus-visible) { background-size: 100% 1.5px; }
+  .cols p + p { margin-top: 0.5rem; }
+  .cols > div { max-width: 19rem; }
+  time { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .big { font-size: 9.2vw; line-height: 0.8; white-space: nowrap; margin-left: -0.05em; }
+  .big span { display: inline-block; font-stretch: var(--open, 150%); }
+  .base { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.5rem 3rem; padding-top: 0.75rem; border-top: 2px solid var(--color-ink); }
+  .block-id { display: flex; flex-wrap: wrap; gap: 0.15rem 1.5rem; font-weight: 500; line-height: 1.5; }
+  .h { font-family: var(--font-hash); font-size: 0.8125rem; line-height: 1.85; }
+  .top { font-weight: 700; min-height: 2.75rem; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 0.28em; }
+  .foot :focus-visible { outline-color: var(--color-ink); }
+  .foot ::selection { background: var(--color-ink); color: var(--color-coral); }
+  @media (min-width: 768px) {
+    .foot { padding: 4.75rem 2.5rem 1.1rem; }
+    .cover-read { left: 2.5rem; bottom: 2.25rem; }
+  }
+</style>
+
+<script>
+  const clock = document.querySelector<HTMLTimeElement>('[data-clock]')!;
+  const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Algiers', hour: '2-digit', minute: '2-digit' });
+  const tick = () => {
+    const now = new Date();
+    clock.dateTime = now.toISOString();
+    clock.textContent = format.format(now);
+    setTimeout(tick, 60_000 - (now.getTime() % 60_000));
+  };
+  tick();
+</script>

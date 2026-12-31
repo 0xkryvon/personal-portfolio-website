@@ -1,0 +1,102 @@
+---
+/** Held-out test results of soc-fp-reduction-cicids2017 (notebooks 05 and 07), as a table with bars. */
+const attacks = 85148;
+const rows = [
+  { name: 'Rules', caught: 507, alarms: 26300 },
+  { name: 'Isolation Forest', caught: 34566, alarms: 21103 },
+  { name: 'XGBoost', caught: 85145, alarms: 20953 },
+  { name: 'Random Forest', caught: 85143, alarms: 20929 },
+];
+const cutoffs = [
+  { name: 'Rules', alarms: 26300 },
+  { name: 'Random Forest, cutoff set for 5%', alarms: 20929 },
+  { name: 'Random Forest, default cutoff', alarms: 475 },
+];
+const most = 26300;
+const n = (v: number) => v.toLocaleString('en');
+const share = (v: number) => {
+  const p = (v / attacks) * 100;
+  return p > 99.9 ? 'over 99.9%' : `${p.toFixed(1)}%`;
+};
+---
+
+<section class="soc" aria-labelledby="soc-title">
+  <div class="wrap band">
+    <h2 id="soc-title" class="display">What each detector caught</h2>
+
+    <figure>
+      <table>
+        <caption>Each detector on 504,139 test flows, with its cutoff aimed at flagging 5% of normal traffic</caption>
+        <thead>
+          <tr><th scope="col">Detector</th><th scope="col">Attacks caught, of {n(attacks)}</th><th scope="col">False alarms</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <th scope="row">{r.name}</th>
+              <td data-label="Attacks caught">
+                <span class="value">{share(r.caught)}<span class="count">{n(r.caught)}</span></span>
+                <span class="lane"><span class="mark good" style={`width:${Math.max(0.6, (r.caught / attacks) * 100)}%`} data-bar></span></span>
+              </td>
+              <td data-label="False alarms">
+                <span class="value">{n(r.alarms)}</span>
+                <span class="lane"><span class="mark" style={`width:${(r.alarms / most) * 100}%`} data-bar></span></span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
+
+    <figure>
+      <table class="two">
+        <caption>The same model with two cutoffs, against the rules</caption>
+        <thead>
+          <tr><th scope="col">Setting</th><th scope="col">False alarms</th></tr>
+        </thead>
+        <tbody>
+          {cutoffs.map((r) => (
+            <tr>
+              <th scope="row">{r.name}</th>
+              <td data-label="False alarms">
+                <span class="value">{n(r.alarms)}</span>
+                <span class="lane"><span class="mark" style={`width:${(r.alarms / most) * 100}%`} data-bar></span></span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .soc { background: #0e121c; }
+  .band { display: grid; gap: clamp(3.5rem, 7vw, 6rem); }
+  h2 { font-stretch: 130%; font-size: clamp(2rem, 5vw, 5rem); text-wrap: balance; }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; font-size: clamp(1.125rem, 1.6vw, 1.35rem); line-height: 1.5; color: var(--color-mist); padding-bottom: 1.5rem; max-width: 40em; }
+  thead th { text-align: left; font-weight: 650; padding: 0 2.5rem 0.9rem 0; }
+  tbody tr { border-top: 1px solid var(--color-thread); }
+  tbody th { text-align: left; font-weight: 650; font-size: 1.25rem; line-height: 1.3; padding: 1.25rem 2.5rem 1.25rem 0; vertical-align: middle; }
+  td { padding: 1.25rem 2.5rem 1.25rem 0; vertical-align: middle; }
+  td:last-child { padding-right: 0; }
+  .value { display: flex; align-items: baseline; gap: 0.75rem; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .count { font-size: 1rem; font-weight: 500; color: var(--color-mist); }
+  .lane { display: block; margin-top: 0.5rem; height: 18px; }
+  .mark { display: block; height: 100%; background: var(--color-coral); border-radius: 0 4px 4px 0; transform-origin: 0 50%; }
+  .mark.good { background: var(--color-mist); }
+  @media (min-width: 768px) {
+    thead th:first-child { width: 22%; }
+    .two thead th:first-child { width: 36%; }
+    thead th:nth-child(2) { width: 39%; }
+    .two thead th:nth-child(2) { width: 64%; }
+  }
+  @media (max-width: 767px) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody, tr, tbody th, td { display: block; }
+    tr { padding-block: 1.25rem; }
+    tbody th, td { padding: 0 0 0.75rem; }
+    td::before { content: attr(data-label); display: block; color: var(--color-mist); }
+  }
+</style>

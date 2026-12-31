@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import { to } from '../../lib/paths';
+import Heading from '../Heading.astro';
+import Status from '../Status.astro';
+import Weave from '../Weave.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section id="projects" class="projects" aria-labelledby="projects-title" data-projects>
+  <div class="pin" data-pin>
+    <div class="wrap projects-head">
+      <Heading id="projects-title">Featured projects</Heading>
+    </div>
+    <ul class="track" data-track>
+      {projects.map((p) => (
+        <li class="panel" data-panel>
+          <Weave hash={p.data.commit} class="panel-weave" name={`weave-${p.id}`} />
+          <div class="panel-text">
+            <h3 class="display panel-title">{p.data.title}</h3>
+            {p.data.status === 'in-progress' && <Status />}
+            <p class="panel-summary">{p.data.summary}</p>
+            <p class="panel-stack">{p.data.stack.join(', ')}</p>
+            <a class="btn" href={to(`/projects/${p.id}`)} data-magnetic aria-label={`Read the case study: ${p.data.title}`}>Read the case study</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="progress" aria-hidden="true"><div class="progress-fill" data-progress></div>{projects.map(() => <span data-stop></span>)}</div>
+  </div>
+</section>
+
+<style>
+  .projects { background: #0e121c; overflow: clip; }
+  .pin { padding-block: clamp(5rem, 11vw, 9rem); display: grid; gap: clamp(3rem, 7vw, 6rem); }
+  .track { display: grid; gap: clamp(5rem, 12vw, 9rem); padding-inline: 1.25rem; }
+  .panel { display: grid; gap: 1.75rem; align-items: center; }
+  .panel :global(.panel-weave) { width: 100%; height: auto; max-width: 34rem; }
+  .panel-text { display: grid; gap: 1.1rem; justify-items: start; }
+  .panel-title { font-stretch: 125%; font-size: clamp(2rem, 4.3vw, 4.25rem); text-wrap: balance; }
+  .panel-summary { font-size: clamp(1.125rem, 1.5vw, 1.35rem); line-height: 1.5; max-width: 30em; }
+  .panel-stack { color: var(--color-mist); }
+  .panel .btn { margin-top: 0.5rem; }
+  @media (min-width: 768px) {
+    .track { padding-inline: 2.5rem; }
+    .panel { grid-template-columns: 5fr 6fr; gap: 4rem; }
+  }
+  .progress { display: none; }
+  /* Set by script on wide screens with motion on. */
+  .projects[data-horizontal] .pin { height: 100svh; padding-block: 5.5rem 2.5rem; grid-template-rows: auto 1fr; gap: 0; position: relative; }
+  .projects[data-horizontal] .track { display: flex; gap: 8vw; width: max-content; align-items: center; will-change: transform; }
+  .projects[data-horizontal] .panel { width: 82vw; }
+  .projects[data-horizontal] .progress { display: flex; justify-content: space-between; align-items: center; position: absolute; inset: auto 2.5rem 2rem; height: 2px; background: var(--color-thread); }
+  .progress-fill { position: absolute; inset: 0; background: var(--color-coral); transform-origin: 0 50%; }
+  .progress span { position: relative; width: 26px; height: 17px; background: var(--color-thread); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); transition: background-color 0.3s; }
+  .progress span[data-reached] { background: var(--color-coral); }
+  .projects[data-horizontal] .panel :global(.panel-weave) { max-width: none; max-height: 62svh; }
+  .projects[data-horizontal] :global(.h-section) { font-size: min(5.8vw, 11svh); }
+</style>

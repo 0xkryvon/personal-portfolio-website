@@ -1,0 +1,64 @@
+---
+import { site } from '../../data/site';
+import Heading from '../Heading.astro';
+---
+
+<section id="about" class="wrap band about" aria-labelledby="about-title">
+  <Heading id="about-title">About</Heading>
+  <div class="about-lead" data-fill>
+    <p>
+      I'm working toward blockchain security engineering, down to the node. I start from the contract, because that is where
+      bugs cost money first, and follow them into the EVM, the client and the proof systems underneath.
+    </p>
+    <p>
+      I learn by building the thing and then trying to break it. That is why I implemented Groth16 instead of only calling it,
+      and why I write CTF challenges as well as play them.
+    </p>
+  </div>
+  <dl class="about-facts">
+    <div class="ruled fact" data-fact>
+      <dt>Studying</dt>
+      <dd>State engineer degree in information systems at ESI, École nationale supérieure d'informatique, Algiers. Started in 2023, graduating in June 2028.</dd>
+      <dd>Baccalauréat in mathematics, 17.30/20, 2023.</dd>
+    </div>
+    <div class="ruled fact" data-fact>
+      <dt>Looking for</dt>
+      <dd>A final year project in blockchain engineering, security included.</dd>
+      <dd>A Master's program in Europe, and blockchain roles, remote included.</dd>
+    </div>
+    <div class="ruled fact" data-fact>
+      <dt>Working</dt>
+      <dd>AI development intern at ENAGEO, September to October 2026.</dd>
+      <dd>Software engineer intern at WasslaGo, June to July 2026.</dd>
+      <dd>Discovery intern at ENAGEO, June to July 2024.</dd>
+    </div>
+    <div class="ruled fact" data-fact>
+      <dt>Courses completed</dt>
+      <dd>Smart Contract Security, and Assembly and Formal Verification, both at Cyfrin Updraft.</dd>
+      <dd>Blockchain Security on Coursera, and Encryption and Cryptography Essentials.</dd>
+    </div>
+    <div class="ruled fact" data-fact>
+      <dt>Languages</dt>
+      <dd>Kabyle (native), Arabic and French (fluent), English (professional).</dd>
+    </div>
+    <div class="ruled fact" data-fact>
+      <dt>Elsewhere</dt>
+      <dd><a class="link" href={site.github}>GitHub</a>, <a class="link" href={site.linkedin}>LinkedIn</a>, <a class="link" href={site.gdg}>GDG Algiers</a></dd>
+    </div>
+  </dl>
+</section>
+
+<style>
+  .about { display: grid; gap: 3rem; }
+  .about-lead { display: grid; gap: 1.25em; font-size: clamp(1.35rem, 2.6vw, 2.4rem); line-height: 1.4; max-width: 34em; }
+  .about-facts { display: grid; gap: 2.25rem 3.5rem; }
+  .fact { padding-top: 1.25rem; }
+  dt { font-weight: 650; padding-bottom: 0.5rem; }
+  dd { color: var(--color-mist); line-height: 1.6; }
+  dd + dd { margin-top: 0.5rem; }
+  @media (min-width: 640px) { .about-facts { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) {
+    .about { grid-template-columns: 5fr 7fr; gap: 5rem 4rem; }
+    .about-facts { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

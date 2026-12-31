@@ -1,0 +1,99 @@
+---
+import { site } from '../data/site';
+import { to } from '../lib/paths';
+
+const links = [
+  ['Projects', to('/#projects')],
+  ['Node work', to('/#nodes')],
+  ['Security', to('/#security')],
+  ['Leadership', to('/#leadership')],
+  ['Talks', to('/#talks')],
+  ['Contact', to('/#contact')],
+] as const;
+---
+
+<header class="site-header" data-header>
+  <a href={to('/')} class="flex min-h-11 items-center gap-3 font-semibold" aria-label={`${site.name}, home`}>
+    <svg class="h-7 w-auto" viewBox="0 9 64 46" aria-hidden="true" focusable="false">
+      <path fill="var(--color-coral)" d="M32 10l13 8.5L32 27l-13-8.5zM32 37l13 8.5L32 54l-13-8.5z" />
+      <path fill="var(--color-mist)" d="M14 23.500l13 8.500-13 8.500L1 32zM50 23.500L63 32l-13 8.500L37 32z" />
+    </svg>
+    {site.handle}
+  </a>
+  <div class="flex items-center gap-5 lg:gap-8">
+    <nav aria-label="Main" class="hidden gap-5 lg:flex lg:gap-8">
+      {links.map(([label, href]) => <a href={href} class="nav-link">{label}</a>)}
+    </nav>
+    <button type="button" data-motion-toggle hidden class="nav-link gap-2.5">
+      <span class="switch" aria-hidden="true"></span>
+      <span data-motion-label>Motion on</span>
+    </button>
+    <button type="button" class="nav-link lg:hidden" popovertarget="menu">Menu</button>
+  </div>
+</header>
+
+<div id="menu" popover class="menu" data-menu>
+  <div class="flex items-center justify-between">
+    <span class="font-semibold">{site.handle}</span>
+    <button type="button" class="nav-link" popovertarget="menu" popovertargetaction="hide">Close</button>
+  </div>
+  <nav aria-label="Menu" class="mt-10 grid gap-1">
+    {links.map(([label, href]) => <a href={href} class="display menu-link">{label}</a>)}
+  </nav>
+</div>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.75rem 1.25rem;
+    transition: transform 0.45s var(--ease-loom), background-color 0.3s;
+  }
+  .site-header[data-scrolled] { background: color-mix(in srgb, var(--color-ink) 92%, transparent); }
+  .site-header[data-away]:not(:focus-within) { transform: translateY(-101%); }
+  .nav-link { display: flex; align-items: center; min-height: 2.75rem; transition: color 0.2s; }
+  .nav-link:hover { color: var(--color-coral); }
+  .nav-link[hidden] { display: none; }
+  .switch { width: 20px; height: 13px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--color-thread); transition: background-color 0.25s; }
+  :global([data-motion='on']) .switch { background: var(--color-coral); }
+  .menu { width: 100%; height: 100%; max-width: none; max-height: none; padding: 0.75rem 1.25rem; background: var(--color-ink); color: var(--color-paper); }
+  .menu-link { font-stretch: 110%; font-size: clamp(2.25rem, 11vw, 4rem); line-height: 1.2; padding-block: 0.1em; }
+  .menu-link:hover { color: var(--color-coral); }
+  @media (min-width: 768px) {
+    .site-header { padding: 1rem 2.5rem; }
+    .menu { padding: 1rem 2.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .nav-link.lg\:hidden { display: none; }
+  }
+</style>
+
+<script>
+  import { motion, onMotion, setMotion } from '../lib/motion';
+
+  const button = document.querySelector<HTMLButtonElement>('[data-motion-toggle]')!;
+  const label = button.querySelector<HTMLElement>('[data-motion-label]')!;
+  button.hidden = false;
+  button.addEventListener('click', () => setMotion(motion() === 'on' ? 'off' : 'on'));
+  onMotion((m) => (label.textContent = m === 'on' ? 'Motion on' : 'Motion off'));
+
+  // The header leaves on the way down and returns on the way up.
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  let before = scrollY;
+  const place = () => {
+    header.toggleAttribute('data-scrolled', scrollY > 40);
+    if (Math.abs(scrollY - before) < 6) return;
+    header.toggleAttribute('data-away', scrollY > before && scrollY > 200);
+    before = scrollY;
+  };
+  addEventListener('scroll', place, { passive: true });
+  place();
+
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  menu.addEventListener('click', (e) => (e.target as Element).closest('a') && menu.hidePopover());
+</script>

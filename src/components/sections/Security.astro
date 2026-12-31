@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from 'astro:content';
+import Heading from '../Heading.astro';
+
+const all = (await getCollection('notes')).sort((a, b) => a.data.order - b.data.order);
+const rows = await Promise.all(
+  ([['write', 'I write challenges'], ['play', 'I play']] as const).map(async ([area, title]) => ({
+    title,
+    notes: await Promise.all(all.filter((n) => n.data.area === area).map(async (n) => ({ ...n.data, Content: (await render(n)).Content }))),
+  })),
+);
+---
+
+<section id="security" class="security" aria-labelledby="security-title">
+  <div class="wrap band">
+    <Heading id="security-title">Security and CTFs</Heading>
+    <div class="rows">
+      {rows.map((row) => (
+        <div class="row" data-row>
+          <h3 data-side>{row.title}</h3>
+          <ul>
+            {row.notes.map((n) => (
+              <li class="ruled" data-event>
+                <h4 class="display" data-scramble>{n.title}</h4>
+                <div class="what"><n.Content />{n.url && <a class="link" href={n.url}>{n.linkText}</a>}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .security { background: #0e121c; }
+  .rows { margin-top: clamp(3rem, 7vw, 6rem); display: grid; gap: clamp(4rem, 8vw, 7rem); }
+  .row { display: grid; gap: 1.5rem; }
+  h3 { font-size: clamp(1.6rem, 2.8vw, 2.4rem); font-weight: 650; letter-spacing: -0.015em; line-height: 1.15; }
+  li { display: grid; gap: 1rem; padding-block: clamp(1.75rem, 3.5vw, 3rem); }
+  h4 { font-stretch: 115%; font-size: clamp(1.8rem, 4.6vw, 4.5rem); min-height: 0.92em; }
+  .what { display: grid; gap: 0.75rem; justify-items: start; max-width: 40rem; line-height: 1.6; font-size: 1.125rem; color: var(--color-mist); }
+  .what .link { color: var(--color-paper); }
+  @media (min-width: 1000px) {
+    .row { grid-template-columns: 3fr 9fr; gap: 4rem; }
+    h3 { position: sticky; top: 7rem; align-self: start; padding-top: 2.5rem; }
+  }
+</style>

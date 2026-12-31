@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import { link } from '../../lib/chain';
+import Heading from '../Heading.astro';
+import Weave from '../Weave.astro';
+
+const entries = (await getCollection('leadership')).sort((a, b) => a.data.order - b.data.order);
+const chain = link(entries.map((e) => `${e.data.role}|${e.data.period}|${e.body ?? ''}`));
+const blocks = await Promise.all(entries.map(async (e, i) => ({ ...e.data, ...chain[i]!, Content: (await render(e)).Content })));
+const short = (h: string) => `${h.slice(0, 10)}…`;
+---
+
+<section id="leadership" class="wrap band leadership" aria-labelledby="leadership-title">
+  <Heading id="leadership-title">Leadership</Heading>
+  <p class="intro">
+    My path at GDG Algiers, as a chain. Each block is hashed together with the one before it, so none can change without
+    changing everything that follows.
+  </p>
+  <ol class="chain" data-chain>
+    {blocks.map((b) => (
+      <li class="block" data-block>
+        <div class="tile"><Weave hash={b.hash} class="tile-weave" /></div>
+        <div class="text">
+          <h3>{b.role}</h3>
+          <p class="period">{b.period}</p>
+          <div class="what"><b.Content /></div>
+          <p class="hash"><span class="sr-only">Block hash </span>{short(b.hash)}<span class="prev">previous {short(b.prev)}</span></p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .leadership { overflow: clip; }
+  .intro { margin-top: 2rem; font-size: clamp(1.125rem, 1.6vw, 1.35rem); line-height: 1.55; color: var(--color-mist); max-width: 34em; }
+  .chain { margin-top: clamp(3rem, 7vw, 6rem); --tile: clamp(7rem, 24vw, 19rem); }
+  .block { position: relative; display: grid; grid-template-columns: var(--tile) 1fr; gap: clamp(1.25rem, 5vw, 5rem); align-items: center; padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+  /* The link between two blocks, corner to corner. */
+  .block:not(:last-child)::before { content: ''; position: absolute; left: calc(var(--tile) / 2 - 1.5px); top: 50%; bottom: calc(-50% + 0px); width: 3px; background: var(--color-coral); z-index: -1; transform-origin: top; transform: scaleY(var(--grown, 1)); }
+  .tile { position: relative; isolation: isolate; }
+  .tile :global(.tile-weave) { width: 100%; height: auto; display: block; }
+  h3 { font-size: clamp(1.35rem, 2.8vw, 2.4rem); font-weight: 650; letter-spacing: -0.015em; line-height: 1.15; }
+  .period { margin-top: 0.35rem; font-weight: 600; color: var(--color-coral); }
+  .what { margin-top: 0.75rem; color: var(--color-mist); line-height: 1.6; max-width: 36rem; }
+  .hash { margin-top: 0.9rem; }
+  .prev { display: none; margin-left: 1.5rem; }
+  @media (min-width: 640px) { .prev { display: inline; } }
+</style>

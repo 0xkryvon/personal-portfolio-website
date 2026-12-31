@@ -1,0 +1,64 @@
+---
+/** Five real requests against the gateway's four checks, as launcher.py decides them. */
+const gates = ['Token', 'Allowlist', 'Signer', 'Capacity'];
+const requests = [
+  { method: 'eth_call', note: "from the team, with its token", stop: 4, why: 'Reaches the node' },
+  { method: 'eth_getBalance', note: 'with only the instance ID', stop: 0, why: 'Refused: no token' },
+  { method: 'anvil_setBalance', note: 'with a valid token', stop: 1, why: 'Refused: not on the list' },
+  { method: 'eth_sendRawTransaction', note: 'signed by another key', stop: 2, why: 'Refused: not the player' },
+  { method: 'eth_sendRawTransaction', note: 'signed by the player', stop: 4, why: 'Reaches the node' },
+];
+---
+
+<section class="gateway" aria-labelledby="gateway-title" data-gateway>
+  <div class="wrap band">
+    <h2 id="gateway-title" class="display">Four checks before the node</h2>
+    <div class="grid">
+      <div class="heads" aria-hidden="true">
+        <span></span>
+        <div class="lane-heads">{gates.map((g) => <span>{g}</span>)}<span>Node</span></div>
+      </div>
+      <ul>
+        {requests.map((r) => (
+          <li class="ruled" data-request data-stop={r.stop}>
+            <p><code>{r.method}</code><span class="note">{r.note}</span></p>
+            <div class="lane" aria-hidden="true">
+              <div class="track"></div>
+              <div class:list={['run', r.stop < 4 && 'bad']} style={`--to:${(r.stop + 0.5) / 5}`} data-run></div>
+              {[...gates, 'Node'].map((_, i) => (
+                <span class:list={['gate', i < r.stop && 'pass', i === r.stop && (r.stop < 4 ? 'block' : 'reach'), i > r.stop && 'never']} data-gate></span>
+              ))}
+            </div>
+            <p class:list={['why', r.stop < 4 && 'bad']} data-why>{r.why}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .gateway { background: #0e121c; }
+  h2 { font-stretch: 130%; font-size: clamp(2rem, 5vw, 5rem); text-wrap: balance; max-width: 14em; }
+  .grid { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+  .heads { display: none; }
+  li { display: grid; gap: 1rem; padding-block: 1.6rem; }
+  code { font-family: var(--font-hash); font-size: clamp(0.95rem, 1.2vw, 1.1rem); color: var(--color-paper); overflow-wrap: anywhere; }
+  .note { display: block; margin-top: 0.3rem; color: var(--color-mist); }
+  .lane { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: 2.5rem; }
+  .track, .run { position: absolute; left: 0; top: calc(50% - 1.5px); height: 3px; }
+  .track { right: 0; background: var(--color-thread); }
+  .run { width: calc(var(--to) * 100%); background: var(--color-mist); transform-origin: 0 50%; }
+  .run.bad { background: var(--color-coral); }
+  .gate { position: relative; justify-self: center; width: 34px; height: 22px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--color-mist); }
+  .gate.never { background: var(--color-thread); }
+  .gate.block { background: var(--color-coral); width: 58px; height: 38px; }
+  .gate.reach { background: var(--color-paper); width: 58px; height: 38px; }
+  .why { font-weight: 650; }
+  .why.bad { color: var(--color-coral); }
+  @media (min-width: 960px) {
+    li, .heads { display: grid; grid-template-columns: 4fr 6fr 3fr; gap: 3rem; align-items: center; }
+    .lane-heads { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; font-weight: 650; padding-bottom: 1rem; }
+    .why { text-align: right; }
+  }
+</style>

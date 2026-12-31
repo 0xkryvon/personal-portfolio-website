@@ -1,0 +1,9 @@
+---
+interface Props {
+  id: string;
+  class?: string;
+}
+const { id, class: cls } = Astro.props;
+---
+
+<h2 id={id} class:list={['display h-section', cls]} data-letters><slot /></h2>

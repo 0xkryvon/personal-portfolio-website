@@ -1,0 +1,102 @@
+---
+/** One small drawing per node project. Parts carry data-n-* so scrolling can build them up. */
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+const d = (x: number, y: number, r: number) => `M${x} ${(y - r * 0.65).toFixed(1)}l${r} ${(r * 0.65).toFixed(1)}l${-r} ${(r * 0.65).toFixed(1)}l${-r} ${(-r * 0.65).toFixed(1)}z`;
+
+const peers = Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * Math.PI * 2 + 0.26;
+  return { x: +(240 + Math.cos(a) * 185).toFixed(1), y: +(160 + Math.sin(a) * 118).toFixed(1), hostile: i % 3 !== 1 };
+});
+const trunk = [50, 122, 194];
+const upper = [[272, 98], [344, 70], [416, 70]] as const;
+const lower = [[272, 222], [344, 250], [416, 250]] as const;
+
+// Published sizes: 65-byte Ethereum ECDSA signatures, FIPS 204 and FIPS 205.
+const sizes = [
+  { scheme: 'ECDSA', bytes: 65 },
+  { scheme: 'ML-DSA-44', bytes: 2420 },
+  { scheme: 'SLH-DSA-128s', bytes: 7856 },
+];
+---
+
+{name === 'bal-diff' && (
+  <svg viewBox="0 0 480 320" role="img" aria-label="One block goes to two clients. Client A accepts it, client B rejects it.">
+    {[0, 1, 2, 3, 4].map((i) => <path data-n-pop d={`M38 ${104 + i * 28}h${[92, 70, 104, 58, 84][i]}`} class:list={['bar', i === 2 && 'hot']} />)}
+    <text x="38" y="78" class="t">Access list</text>
+    <path data-n-draw pathLength="1000" d="M160 160C220 160 220 92 292 92" class="wire" />
+    <path data-n-draw pathLength="1000" d="M160 160C220 160 220 228 292 228" class="wire" />
+    <path data-n-pop d={d(330, 92, 38)} class="ok" />
+    <path data-n-pop d={d(330, 228, 38)} class="bad" />
+    <text x="382" y="98" class="t">A: valid</text>
+    <text x="382" y="234" class="t hot">B: invalid</text>
+    <path data-n-draw pathLength="1000" d="M330 124V196" class="alarm" />
+  </svg>
+)}
+
+{name === 'epbs-arena' && (
+  <svg viewBox="0 0 480 320" role="img" aria-label="A builder bids, the proposer commits, and the payload is never revealed.">
+    <path data-n-draw pathLength="1000" d="M70 160H410" class="wire" />
+    {([['Bid', 70], ['Commit', 240]] as const).map(([label, x]) => (
+      <g><path data-n-pop d={d(x, 160, 44)} class="ok" /><text x={x} y="222" class="t" text-anchor="middle">{label}</text></g>
+    ))}
+    <path data-n-pop d={d(410, 160, 44)} class="missing" />
+    <text x="410" y="222" class="t hot" text-anchor="middle">Withheld</text>
+    <path data-n-draw pathLength="1000" d="M240 122C250 60 390 60 408 122" class="alarm" />
+  </svg>
+)}
+
+{name === 'hostile-peer' && (
+  <svg viewBox="0 0 480 320" role="img" aria-label="A node in the middle, connected to twelve peers. Eight of them are hostile.">
+    {peers.map((p) => <path data-n-draw pathLength="1000" d={`M${p.x} ${p.y}L240 160`} class={p.hostile ? 'alarm solid' : 'wire'} />)}
+    {peers.map((p) => <path data-n-pop d={d(p.x, p.y, 17)} class={p.hostile ? 'bad' : 'ok'} />)}
+    <path d={d(240, 160, 66)} class="shield" data-n-pop />
+    <path data-n-pop d={d(240, 160, 42)} class="node" />
+  </svg>
+)}
+
+{name === 'fork-sentinel' && (
+  <svg viewBox="0 0 480 320" role="img" aria-label="A chain of blocks splits into two branches. The split is marked.">
+    <path data-n-draw pathLength="1000" d="M50 160H194" class="wire thick" />
+    <path data-n-draw pathLength="1000" d="M194 160L272 98L344 70H416" class="wire thick" />
+    <path data-n-draw pathLength="1000" d="M194 160L272 222L344 250H416" class="alarm solid thick" />
+    {trunk.map((x) => <path data-n-pop d={d(x, 160, 26)} class="ok" />)}
+    {upper.map(([x, y]) => <path data-n-pop d={d(x, y, 26)} class="ok" />)}
+    {lower.map(([x, y]) => <path data-n-pop d={d(x, y, 26)} class="bad" />)}
+    <path data-n-pop d={d(194, 160, 52)} class="ring" />
+  </svg>
+)}
+
+{name === 'pq-stress' && (
+  <svg viewBox="0 0 480 350" role="img" aria-label="Published signature sizes in bytes: ECDSA 65, ML-DSA-44 2,420, SLH-DSA-128s 7,856.">
+    <text x="30" y="334" class="t quiet">Published signature sizes</text>
+    {sizes.map((s, i) => (
+      <g>
+        <text x="30" y={64 + i * 88} class="t">{s.scheme}</text>
+        <text x="450" y={64 + i * 88} class="t" text-anchor="end">{s.bytes.toLocaleString('en')} bytes</text>
+        <rect data-n-grow x="30" y={78 + i * 88} width={Math.max(4, (s.bytes / 7856) * 420).toFixed(1)} height="30" class={i ? 'bad' : 'ok'} />
+      </g>
+    ))}
+  </svg>
+)}
+
+<style>
+  svg { width: 100%; height: auto; }
+  .t { fill: var(--color-paper); font: 600 17px var(--font-sans); }
+  .t.quiet { fill: var(--color-mist); font-weight: 500; font-size: 15px; }
+  .t.hot { fill: var(--color-coral); }
+  .bar { stroke: #4a5473; stroke-width: 12; fill: none; }
+  .bar.hot { stroke: var(--color-coral); }
+  .wire { stroke: #4a5473; stroke-width: 2; fill: none; }
+  .alarm { stroke: var(--color-coral); stroke-width: 2.5; fill: none; }
+  .alarm.solid { stroke-width: 1.75; }
+  .thick { stroke-width: 4; }
+  .ok { fill: var(--color-mist); }
+  .bad { fill: var(--color-coral); }
+  .node { fill: var(--color-paper); }
+  .shield, .ring { fill: none; stroke: var(--color-paper); stroke-width: 2; }
+  .shield { fill: var(--color-loom); }
+  .missing { fill: none; stroke: var(--color-coral); stroke-width: 2.5; stroke-dasharray: 9 7; }
+</style>
