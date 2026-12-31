@@ -88,16 +88,31 @@ themselves when it turns off. Without JavaScript or WebGL the site is complete, 
 
 ## Deploy
 
-`.github/workflows/deploy.yml` checks, tests, builds and publishes on every push to `main`.
+The site is deployed on Cloudflare Workers static assets at `https://lyes-boudjabout.me`.
 
-1. Create the repository `0xkryvon.github.io` on the `0xkryvon` account.
-2. In Settings, Pages, choose **GitHub Actions** as the source.
-3. Push `main`.
+Build and deploy from this machine:
 
-For another address, change `site` (and `base` for a project page) in `astro.config.mjs`, and
-the sitemap line in `public/robots.txt`.
+```sh
+npx wrangler login   # once, opens the browser
+npm run deploy       # builds dist/ and uploads it
+```
 
-## Licences of what it uses
+Then in the Cloudflare dashboard, open **Workers & Pages → lyes-boudjabout-portfolio →
+Settings → Domains & Routes** and add `lyes-boudjabout.me` (and `www.lyes-boudjabout.me`).
+Cloudflare creates the DNS record and the SSL certificate automatically.
 
-Astro, Tailwind, Lenis and three.js are MIT. GSAP uses its own free standard licence. The fonts
-Anybody, Instrument Sans and Martian Mono are under the SIL Open Font License.
+To deploy on every push instead, connect the GitHub repository under **Workers & Pages →
+Create → Pages**, with build command `npm run build` and output directory `dist`.
+
+For another address, change `site` in `astro.config.mjs`, the sitemap line in
+`public/robots.txt`, and `name` in `wrangler.jsonc`.
+
+## Licence
+
+Original code, writing, and images in this repository are © 2026 Lyes Boudjabout. All rights
+reserved; no use, copying, modification, or distribution without written permission. See
+`LICENSE`.
+
+Third-party packages and fonts keep their own licences: Astro, Tailwind, Lenis and three.js are
+MIT. GSAP uses its own free standard licence. The fonts Anybody, Instrument Sans and Martian
+Mono are under the SIL Open Font License.

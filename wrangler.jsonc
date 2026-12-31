@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lyes-boudjabout-portfolio",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "lyes-boudjabout.me", "custom_domain": true },
+    { "pattern": "www.lyes-boudjabout.me", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

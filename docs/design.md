@@ -68,4 +68,4 @@ Motion is off when the system asks for reduced motion, or when the header switch
 
 ## Build order
 Hero prototype (needs approval), layout, content, animations, polish, README, deploy.
-Deployment is GitHub Pages through Actions and always needs a yes first.
+Deployment is Cloudflare Workers through `npm run deploy` (Wrangler).
