@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "login": "wrangler login",
     "deploy": "astro build && wrangler deploy",
     "preview": "astro preview",
     "check": "astro check",
