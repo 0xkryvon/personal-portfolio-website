@@ -4,7 +4,7 @@ export const site = {
   handle: '0xkryvon',
   title: 'Lyes Boudjabout, blockchain security',
   description:
-    'Lyes Boudjabout works on blockchain security, from smart contracts and zero-knowledge proofs down to the node. Engineering student at ESI Algiers, graduating in 2028.',
+    'Lyes Boudjabout works on blockchain security, from smart contracts and zero-knowledge proofs down to the node. Information Systems Engineering student at ESI Algiers, graduating in 2028.',
   email: 'nl_boudjabout@esi.dz',
   github: 'https://github.com/0xkryvon',
   linkedin: 'https://linkedin.com/in/lyes-boudjabout',
