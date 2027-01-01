@@ -50,7 +50,8 @@ const cards = await Promise.all(entries.map(async (e) => ({ ...e.data, Content: 
         <div class="card-in" data-card-in>
           <div class="strip">
             <h3><span class="display name" data-scramble>{c.name}</span><span class="what">{c.title}</span></h3>
-            {c.repo ? <a class="link" href={c.repo}>See the code</a> : <Status />}
+            {c.repo && <a class="link" href={c.repo}>See the code</a>}
+            <Status complete={c.status === 'complete'}>{c.status === 'complete' ? 'Complete' : 'In progress'}</Status>
           </div>
           <div class="inner" data-card-body>
             <div class="say">

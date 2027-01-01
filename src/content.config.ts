@@ -20,13 +20,14 @@ const projects = defineCollection({
   }),
 });
 
-/** Node security projects. All in progress: they state a question and a finish line, not results. */
+/** Node security projects. Each entry states a question and a finish line. */
 const nodes = defineCollection({
   loader: md('nodes'),
   schema: z.object({
     name: z.string(),
     title: z.string(),
     order: z.number(),
+    status: z.enum(['complete', 'in-progress']).default('in-progress'),
     stack: z.array(z.string()),
     question: z.string(),
     /** Completes the sentence "Done when …". */

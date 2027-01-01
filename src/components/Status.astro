@@ -1,6 +1,16 @@
-<p class="status"><slot>In progress</slot></p>
+---
+interface Props {
+  complete?: boolean;
+}
+
+const { complete = false } = Astro.props;
+---
+
+<p class:list={['status', complete && 'complete']}><slot>In progress</slot></p>
 
 <style>
   .status { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; }
   .status::before { content: ''; width: 18px; height: 11.7px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: linear-gradient(90deg, var(--color-coral) 50%, var(--color-thread) 50%); }
+  .status.complete { color: var(--color-coral); }
+  .status.complete::before { background: var(--color-coral); }
 </style>
